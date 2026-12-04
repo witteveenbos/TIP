@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
+import { useEffect, useRef, useState } from 'react';
 
 import CreateItemModal from './CreateItemModal';
 import EditItemModal from './EditItemModal';
@@ -25,6 +26,8 @@ const WorkboardPage = ({
 }: WorkboardPageProps) => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [editingProject, setEditingProject] = useState<Project | null>(null);
+    const inventoryColumnRef = useRef<HTMLElement>(null);
+    const [isInventoryDraggedOver, setIsInventoryDraggedOver] = useState(false);
 
     const {
         projects,
@@ -46,6 +49,40 @@ const WorkboardPage = ({
         editingProject,
         onEditComplete: () => setEditingProject(null),
     });
+
+    useEffect(() => {
+        const column = inventoryColumnRef.current;
+        if (!column) {
+            return;
+        }
+
+        return dropTargetForElements({
+            element: column,
+            getData: () => ({
+                type: 'swimming-lane',
+                label: 'Voorraad',
+            }),
+            onDrop: ({ source, location }) => {
+                if (
+                    location.current.dropTargets[0]?.data.type !==
+                    'swimming-lane'
+                ) {
+                    setIsInventoryDraggedOver(false);
+                    return;
+                }
+                const projectId = source.data.projectId;
+                if (
+                    source.data.type === 'project' &&
+                    typeof projectId === 'number'
+                ) {
+                    handleProjectDrop(projectId, 0);
+                }
+                setIsInventoryDraggedOver(false);
+            },
+            onDragEnter: () => setIsInventoryDraggedOver(true),
+            onDragLeave: () => setIsInventoryDraggedOver(false),
+        });
+    }, [handleProjectDrop]);
 
     const canEditProject = (project: WorkboardProject) =>
         'description' in project &&
@@ -163,7 +200,13 @@ const WorkboardPage = ({
                 </header>
 
                 <section className={styles.board} aria-label="Swimming lanes">
-                    <article className={styles.column}>
+                    <article
+                        className={`${styles.column} ${
+                            isInventoryDraggedOver
+                                ? styles.columnDraggedOver
+                                : ''
+                        }`}
+                        ref={inventoryColumnRef}>
                         <div className={styles.laneHeader}>
                             <div>
                                 <p className={styles.laneNumber}>Voorraad</p>
