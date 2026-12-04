@@ -40,6 +40,8 @@ TIP_TAG="accept-gr"
 
 Docker includes uncommitted files inside a build context. Prefer deploying a
 commit. If the worktree is dirty, review every listed file first.
+The backend build excludes local `.env` files; Azure supplies the runtime
+settings. Do not copy local environment files into the production image.
 
 Build only affected components:
 
@@ -143,7 +145,8 @@ docker run --rm --entrypoint python \
 ```
 
 Review migration files before deployment. The backend entrypoint runs
-`python manage.py migrate --noinput` against the acceptance database.
+`python manage.py migrate --noinput` against the acceptance database and stops
+startup if a setup command fails.
 
 At the time this guide was written, `makemigrations --check --dry-run` reports
 pre-existing drift for `futurevision/0005_alter_futurevision_geo_id.py`. Do not

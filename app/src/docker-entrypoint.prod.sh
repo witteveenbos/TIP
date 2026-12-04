@@ -1,4 +1,6 @@
 #!/bin/bash
+set -e
+
 # $0 is a script name, $1, $2, $3 etc are passed arguments
 # $1 is our command
 # Credits: https://rock-it.pl/how-to-write-excellent-dockerfiles/
