@@ -23,6 +23,8 @@ type ProjectInput = Pick<
     | 'acm_prio'
     | 'secret'
     | 'status'
+    | 'latitude'
+    | 'longitude'
 >;
 
 interface UseWorkboardProjectsProps {

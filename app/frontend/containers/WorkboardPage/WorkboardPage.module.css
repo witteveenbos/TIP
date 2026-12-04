@@ -83,6 +83,38 @@
     margin: 0 auto;
 }
 
+.viewToggle {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    max-width: 90rem;
+    margin: 0 auto 1rem;
+
+    button {
+        border: 1px solid #b9c2b4;
+        background: #fffdf7;
+        color: #243f36;
+        cursor: pointer;
+        font: inherit;
+        font-weight: 700;
+        padding: 0.6rem 0.9rem;
+
+        &[aria-pressed='true'] {
+            border-color: #2d6a5b;
+            background: #2d6a5b;
+            color: #fffdf7;
+        }
+    }
+}
+
+.boardMap {
+    max-width: 90rem;
+    height: min(68vh, 52rem);
+    min-height: 28rem;
+    margin: 0 auto;
+    box-shadow: 0 8px 20px rgb(29 41 36 / 8%);
+}
+
 .column {
     min-height: 18rem;
     border-top: 5px solid #2d6a5b;
@@ -191,7 +223,7 @@
     padding: 1rem;
 
     .modal {
-        width: min(100%, 32rem);
+        width: min(100%, 70rem);
         background: #fffdf7;
         box-shadow: 0 18px 45px rgb(29 41 36 / 24%);
         padding: 1.5rem;
@@ -245,8 +277,49 @@
 
     .form {
         display: grid;
+        grid-template-columns: minmax(0, 1fr) minmax(18rem, 0.9fr);
+        align-items: start;
         gap: 0.5rem;
         margin-top: 1.25rem;
+
+        .formFields {
+            display: grid;
+            grid-column: 1;
+            gap: 0.5rem;
+        }
+
+        .formMap {
+            grid-column: 2;
+            grid-row: 1;
+            min-width: 0;
+
+            h3 {
+                margin: 0 0 0.35rem;
+                color: #243f36;
+            }
+
+            p {
+                margin: 0 0 0.75rem;
+                color: #657b6b;
+                font-size: 0.85rem;
+            }
+        }
+
+        .locationMap {
+            height: 24rem;
+            min-height: 24rem;
+        }
+
+        .clearLocationButton {
+            border: 0;
+            background: transparent;
+            color: #a34f35;
+            cursor: pointer;
+            font: inherit;
+            font-weight: 700;
+            margin-top: 0.5rem;
+            padding: 0;
+        }
 
         & label {
             color: #243f36;
@@ -276,6 +349,7 @@
         }
     }
     .formError {
+        grid-column: 1 / -1;
         margin: 0;
         color: #a34f35;
         font-size: 0.85rem;
@@ -309,6 +383,7 @@
 
     .modalActions {
         display: flex;
+        grid-column: 1 / -1;
         justify-content: flex-end;
         gap: 0.75rem;
         margin-top: 0.5rem;
@@ -413,5 +488,24 @@
 
     .laneHeader {
         flex-direction: column;
+    }
+
+    .modalBackdrop .form {
+        grid-template-columns: 1fr;
+
+        .formMap {
+            grid-column: 1;
+            grid-row: auto;
+        }
+
+        .locationMap {
+            height: 18rem;
+            min-height: 18rem;
+        }
+    }
+
+    .boardMap {
+        height: 60vh;
+        min-height: 22rem;
     }
 }

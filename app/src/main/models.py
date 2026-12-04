@@ -1,4 +1,5 @@
 from django.conf import settings
+from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.utils.translation import gettext_lazy as _
 from wagtail.admin.panels import FieldPanel
@@ -44,6 +45,20 @@ class WorkboardItems(models.Model):
         choices=ACM_PRIO_CHOICES, default=0, verbose_name="ACM prioriteringskader")
     secret = models.IntegerField(
         choices=SECRET_CHOICES, default=0, verbose_name="Vertrouwlijkheid (0=openbaar, 1=vertrouwelijk)")
+    latitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(-90), MaxValueValidator(90)],
+    )
+    longitude = models.DecimalField(
+        max_digits=9,
+        decimal_places=6,
+        null=True,
+        blank=True,
+        validators=[MinValueValidator(-180), MaxValueValidator(180)],
+    )
     page_id = models.IntegerField(null=True, blank=True)
     lane = models.IntegerField(default=0)
     sort_order = models.PositiveIntegerField(default=0)
@@ -64,6 +79,8 @@ class WorkboardItems(models.Model):
         FieldPanel("size_mw"),
         FieldPanel("status"),
         FieldPanel("acm_prio"),
+        FieldPanel("latitude"),
+        FieldPanel("longitude"),
         FieldPanel("page_id"),
         FieldPanel("lane"),
         FieldPanel("sort_order"),

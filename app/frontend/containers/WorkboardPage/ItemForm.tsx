@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { FormEvent, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 
 import styles from './WorkboardPage.module.css';
 import {
@@ -10,6 +11,8 @@ import {
     TYPE_OPTIONS,
 } from './Workboardpage';
 
+const WorkboardMap = dynamic(() => import('./WorkboardMap'), { ssr: false });
+
 export type ItemFormValues = {
     title: string;
     description: string;
@@ -18,6 +21,8 @@ export type ItemFormValues = {
     status: number;
     acmPrio: number;
     secret: number;
+    latitude: number | null;
+    longitude: number | null;
 };
 
 interface ItemFormProps {
@@ -50,6 +55,12 @@ const ItemForm = ({
     const [status, setStatus] = useState(initialValues.status);
     const [acmPrio, setAcmPrio] = useState(initialValues.acmPrio);
     const [secret, setSecret] = useState(initialValues.secret);
+    const [latitude, setLatitude] = useState<number | null>(
+        initialValues.latitude === null ? null : Number(initialValues.latitude)
+    );
+    const [longitude, setLongitude] = useState<number | null>(
+        initialValues.longitude === null ? null : Number(initialValues.longitude)
+    );
 
     useEffect(() => {
         setTitle(initialValues.title);
@@ -59,6 +70,16 @@ const ItemForm = ({
         setStatus(initialValues.status);
         setAcmPrio(initialValues.acmPrio);
         setSecret(initialValues.secret);
+        setLatitude(
+            initialValues.latitude === null
+                ? null
+                : Number(initialValues.latitude)
+        );
+        setLongitude(
+            initialValues.longitude === null
+                ? null
+                : Number(initialValues.longitude)
+        );
     }, [initialValues]);
 
     const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
@@ -71,11 +92,14 @@ const ItemForm = ({
             status,
             acmPrio,
             secret,
+            latitude,
+            longitude,
         });
     };
 
     return (
         <form className={styles.form} onSubmit={handleSubmit}>
+            <div className={styles.formFields}>
             <label htmlFor={`${idPrefix}-title`}>Titel</label>
             <input
                 autoFocus
@@ -150,6 +174,30 @@ const ItemForm = ({
                     </option>
                 ))}
             </select>
+            </div>
+            <section className={styles.formMap}>
+                <h3>Locatie</h3>
+                <p>Klik op de kaart om de locatie van dit item te kiezen.</p>
+                <WorkboardMap
+                    className={styles.locationMap}
+                    onLocationSelect={({ latitude: selectedLatitude, longitude: selectedLongitude }) => {
+                        setLatitude(selectedLatitude);
+                        setLongitude(selectedLongitude);
+                    }}
+                    selectedLocation={{ latitude, longitude }}
+                />
+                {latitude !== null && longitude !== null && (
+                    <button
+                        className={styles.clearLocationButton}
+                        onClick={() => {
+                            setLatitude(null);
+                            setLongitude(null);
+                        }}
+                        type="button">
+                        Locatie wissen
+                    </button>
+                )}
+            </section>
             {error && <p className={styles.formError}>{error}</p>}
             <div className={styles.modalActions}>
                 {renderAdditionalActions?.()}

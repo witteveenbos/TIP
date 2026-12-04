@@ -21,8 +21,20 @@ const CreateItemModal = ({
         status,
         acmPrio,
         secret,
+        latitude,
+        longitude,
     }: ItemFormValues) =>
-        onSubmit(title, description, type, sizeMw, status, acmPrio, secret);
+        onSubmit(
+            title,
+            description,
+            type,
+            sizeMw,
+            status,
+            acmPrio,
+            secret,
+            latitude,
+            longitude
+        );
 
     return (
         <div className={styles.modalBackdrop} role="presentation">
@@ -54,6 +66,8 @@ const CreateItemModal = ({
                         status: 1,
                         acmPrio: 0,
                         secret: 0,
+                        latitude: null,
+                        longitude: null,
                     }}
                     isSubmitting={isSubmitting}
                     onCancel={onClose}

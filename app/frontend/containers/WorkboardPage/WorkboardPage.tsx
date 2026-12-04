@@ -1,5 +1,6 @@
 import { dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
 import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 
 import CreateItemModal from './CreateItemModal';
 import EditItemModal from './EditItemModal';
@@ -15,6 +16,8 @@ import {
 import { useWorkboardProjects } from './useWorkboardProjects';
 import { postRequest } from '@/api/requests';
 
+const WorkboardMap = dynamic(() => import('./WorkboardMap'), { ssr: false });
+
 const WorkboardPage = ({
     id,
     title = 'Workboard',
@@ -26,6 +29,7 @@ const WorkboardPage = ({
 }: WorkboardPageProps) => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [editingProject, setEditingProject] = useState<Project | null>(null);
+    const [view, setView] = useState<'lanes' | 'map'>('lanes');
     const inventoryColumnRef = useRef<HTMLElement>(null);
     const [isInventoryDraggedOver, setIsInventoryDraggedOver] = useState(false);
 
@@ -101,7 +105,9 @@ const WorkboardPage = ({
         sizeMw: number,
         status: number,
         acmPrio: number,
-        secret: number
+        secret: number,
+        latitude: number | null,
+        longitude: number | null
     ) => {
         const created = await createItem({
             title: itemTitle,
@@ -111,6 +117,8 @@ const WorkboardPage = ({
             acm_prio: acmPrio,
             secret: secret,
             status,
+            latitude,
+            longitude,
         });
         if (created) {
             setIsCreateModalOpen(false);
@@ -124,7 +132,9 @@ const WorkboardPage = ({
         sizeMw: number,
         status: number,
         acmPrio: number,
-        secret: number
+        secret: number,
+        latitude: number | null,
+        longitude: number | null
     ) => {
         return updateItem({
             title: itemTitle,
@@ -134,6 +144,8 @@ const WorkboardPage = ({
             acm_prio: acmPrio,
             secret: secret,
             status,
+            latitude,
+            longitude,
         });
     };
 
@@ -199,6 +211,35 @@ const WorkboardPage = ({
                     </ul>
                 </header>
 
+                <div className={styles.viewToggle} aria-label="Werkboardweergave">
+                    <button
+                        aria-pressed={view === 'lanes'}
+                        className={styles.secondaryButton}
+                        onClick={() => setView('lanes')}
+                        type="button">
+                        Lanes
+                    </button>
+                    <button
+                        aria-pressed={view === 'map'}
+                        className={styles.secondaryButton}
+                        onClick={() => setView('map')}
+                        type="button">
+                        Kaart
+                    </button>
+                </div>
+                {view === 'map' ? (
+                    <WorkboardMap
+                        className={styles.boardMap}
+                        lanes={[
+                            { index: 0, label: 'Voorraad' },
+                            ...swimmingLanes.map((lane, index) => ({
+                                index: index + 1,
+                                label: lane.label,
+                            })),
+                        ]}
+                        projects={projects}
+                    />
+                ) : (
                 <section className={styles.board} aria-label="Swimming lanes">
                     <article
                         className={`${styles.column} ${
@@ -267,6 +308,7 @@ const WorkboardPage = ({
                         />
                     ))}
                 </section>
+                )}
                 <CreateItemModal
                     error={createError}
                     isOpen={isCreateModalOpen}
