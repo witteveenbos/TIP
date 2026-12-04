@@ -68,6 +68,8 @@ export type Project = {
     acm_prio: number;
     secret: number;
     status: number;
+    latitude: number | string | null;
+    longitude: number | string | null;
     user: number;
     lane: number;
     sort_order: number;
@@ -75,7 +77,8 @@ export type Project = {
 
 export type WorkboardProject =
     | Project
-    | Pick<Project, 'id' | 'lane' | 'title' | 'size_mw' | 'organization'>;
+    | (Pick<Project, 'id' | 'lane' | 'title' | 'size_mw' | 'organization'> &
+          Partial<Pick<Project, 'latitude' | 'longitude'>>);
 
 export type ProjectModification = {
     id: number;
@@ -136,7 +139,9 @@ export interface CreateItemModalProps {
         sizeMw: number,
         status: number,
         acmPrio: number,
-        secret: number
+        secret: number,
+        latitude: number | null,
+        longitude: number | null
     ) => void;
 }
 

@@ -76,6 +76,7 @@ const SwimmingLaneColumn = ({
                         className={styles.columnProgressBar}
                         data-max={lane.maximumEnergy}
                         data-value={totalSize}
+                        data-full={totalSize > lane.maximumEnergy && true}
                         data-label={totalSize + 'MW'}></span>
                 </div>
             </div>

@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { dropTargetForElements } from '@atlaskit/pragmatic-drag-and-drop/element/adapter';
+import { useEffect, useRef, useState } from 'react';
+import dynamic from 'next/dynamic';
 
 import CreateItemModal from './CreateItemModal';
 import EditItemModal from './EditItemModal';
@@ -14,6 +16,8 @@ import {
 import { useWorkboardProjects } from './useWorkboardProjects';
 import { postRequest } from '@/api/requests';
 
+const WorkboardMap = dynamic(() => import('./WorkboardMap'), { ssr: false });
+
 const WorkboardPage = ({
     id,
     title = 'Workboard',
@@ -25,6 +29,9 @@ const WorkboardPage = ({
 }: WorkboardPageProps) => {
     const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
     const [editingProject, setEditingProject] = useState<Project | null>(null);
+    const [view, setView] = useState<'lanes' | 'map'>('lanes');
+    const inventoryColumnRef = useRef<HTMLElement>(null);
+    const [isInventoryDraggedOver, setIsInventoryDraggedOver] = useState(false);
 
     const {
         projects,
@@ -47,6 +54,40 @@ const WorkboardPage = ({
         onEditComplete: () => setEditingProject(null),
     });
 
+    useEffect(() => {
+        const column = inventoryColumnRef.current;
+        if (!column) {
+            return;
+        }
+
+        return dropTargetForElements({
+            element: column,
+            getData: () => ({
+                type: 'swimming-lane',
+                label: 'Voorraad',
+            }),
+            onDrop: ({ source, location }) => {
+                if (
+                    location.current.dropTargets[0]?.data.type !==
+                    'swimming-lane'
+                ) {
+                    setIsInventoryDraggedOver(false);
+                    return;
+                }
+                const projectId = source.data.projectId;
+                if (
+                    source.data.type === 'project' &&
+                    typeof projectId === 'number'
+                ) {
+                    handleProjectDrop(projectId, 0);
+                }
+                setIsInventoryDraggedOver(false);
+            },
+            onDragEnter: () => setIsInventoryDraggedOver(true),
+            onDragLeave: () => setIsInventoryDraggedOver(false),
+        });
+    }, [handleProjectDrop]);
+
     const canEditProject = (project: WorkboardProject) =>
         'description' in project &&
         (Boolean(isAdmin) ||
@@ -64,7 +105,9 @@ const WorkboardPage = ({
         sizeMw: number,
         status: number,
         acmPrio: number,
-        secret: number
+        secret: number,
+        latitude: number | null,
+        longitude: number | null
     ) => {
         const created = await createItem({
             title: itemTitle,
@@ -74,6 +117,8 @@ const WorkboardPage = ({
             acm_prio: acmPrio,
             secret: secret,
             status,
+            latitude,
+            longitude,
         });
         if (created) {
             setIsCreateModalOpen(false);
@@ -87,7 +132,9 @@ const WorkboardPage = ({
         sizeMw: number,
         status: number,
         acmPrio: number,
-        secret: number
+        secret: number,
+        latitude: number | null,
+        longitude: number | null
     ) => {
         return updateItem({
             title: itemTitle,
@@ -97,6 +144,8 @@ const WorkboardPage = ({
             acm_prio: acmPrio,
             secret: secret,
             status,
+            latitude,
+            longitude,
         });
     };
 
@@ -162,8 +211,43 @@ const WorkboardPage = ({
                     </ul>
                 </header>
 
+                <div className={styles.viewToggle} aria-label="Werkboardweergave">
+                    <button
+                        aria-pressed={view === 'lanes'}
+                        className={styles.secondaryButton}
+                        onClick={() => setView('lanes')}
+                        type="button">
+                        Lanes
+                    </button>
+                    <button
+                        aria-pressed={view === 'map'}
+                        className={styles.secondaryButton}
+                        onClick={() => setView('map')}
+                        type="button">
+                        Kaart
+                    </button>
+                </div>
+                {view === 'map' ? (
+                    <WorkboardMap
+                        className={styles.boardMap}
+                        lanes={[
+                            { index: 0, label: 'Voorraad' },
+                            ...swimmingLanes.map((lane, index) => ({
+                                index: index + 1,
+                                label: lane.label,
+                            })),
+                        ]}
+                        projects={projects}
+                    />
+                ) : (
                 <section className={styles.board} aria-label="Swimming lanes">
-                    <article className={styles.column}>
+                    <article
+                        className={`${styles.column} ${
+                            isInventoryDraggedOver
+                                ? styles.columnDraggedOver
+                                : ''
+                        }`}
+                        ref={inventoryColumnRef}>
                         <div className={styles.laneHeader}>
                             <div>
                                 <p className={styles.laneNumber}>Voorraad</p>
@@ -224,6 +308,7 @@ const WorkboardPage = ({
                         />
                     ))}
                 </section>
+                )}
                 <CreateItemModal
                     error={createError}
                     isOpen={isCreateModalOpen}
