@@ -55,6 +55,8 @@ export const createProject = (
         | 'acm_prio'
         | 'status'
         | 'secret'
+        | 'latitude'
+        | 'longitude'
     >
 ) =>
     request(`/workboarditems/${pageId}/`, {
@@ -73,6 +75,8 @@ export const updateProject = (
         | 'acm_prio'
         | 'status'
         | 'secret'
+        | 'latitude'
+        | 'longitude'
     >
 ) =>
     request(`/workboarditems/item/${projectId}/`, {

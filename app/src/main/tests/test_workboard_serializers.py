@@ -27,6 +27,8 @@ class WorkboardItemsSerializerTest(SimpleTestCase):
             status=4,
             acm_prio=3,
             secret=1,
+            latitude=52.0907,
+            longitude=5.1214,
             page_id=10,
             lane=2,
             sort_order=5,
@@ -60,6 +62,8 @@ class WorkboardItemsSerializerTest(SimpleTestCase):
         self.assertEqual(data["type"], self.item.type)
         self.assertEqual(data["status"], self.item.status)
         self.assertEqual(data["secret"], self.item.secret)
+        self.assertAlmostEqual(float(data["latitude"]), float(self.item.latitude))
+        self.assertAlmostEqual(float(data["longitude"]), float(self.item.longitude))
 
     def test_confidential_item_is_redacted_for_anonymous_users(self):
         self.assert_redacted(self.serialize(AnonymousUser()))

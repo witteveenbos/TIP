@@ -108,7 +108,7 @@ const ProjectCard = ({
                     <small className={styles.badge}>
                         {project.organization}
                     </small>
-                    {fullProject?.secret && (
+                    {fullProject?.secret == 1 && (
                         <small className={styles.badge}>
                             {fullProject.secret == 1 && 'vertrouwelijk'}
                         </small>

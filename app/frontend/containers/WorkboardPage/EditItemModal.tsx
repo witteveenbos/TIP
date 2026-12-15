@@ -35,8 +35,20 @@ const EditItemModal = ({
         status,
         acmPrio,
         secret,
+        latitude,
+        longitude,
     }: ItemFormValues) =>
-        onSubmit(title, description, type, sizeMw, status, acmPrio, secret);
+        onSubmit(
+            title,
+            description,
+            type,
+            sizeMw,
+            status,
+            acmPrio,
+            secret,
+            latitude,
+            longitude
+        );
 
     const formatModification = (modification: ProjectModification) =>
         `${modification.username ?? 'Onbekende gebruiker'} - ${new Date(
@@ -102,8 +114,17 @@ const EditItemModal = ({
                             status: project.status,
                             acmPrio: project.acm_prio,
                             secret: project.secret,
+                            latitude:
+                                project.latitude === null
+                                    ? null
+                                    : Number(project.latitude),
+                            longitude:
+                                project.longitude === null
+                                    ? null
+                                    : Number(project.longitude),
                         }}
                         isSubmitting={isSubmitting}
+                        lane={project.lane}
                         onCancel={onClose}
                         onSubmit={handleSubmit}
                         renderAdditionalActions={() => (
