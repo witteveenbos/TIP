@@ -124,6 +124,7 @@ const EditItemModal = ({
                                     : Number(project.longitude),
                         }}
                         isSubmitting={isSubmitting}
+                        lane={project.lane}
                         onCancel={onClose}
                         onSubmit={handleSubmit}
                         renderAdditionalActions={() => (

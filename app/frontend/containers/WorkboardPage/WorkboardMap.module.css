@@ -31,7 +31,7 @@
 .selectedMarker span {
     width: 20px;
     height: 20px;
-    background: #a34f35;
+    background: var(--marker-color, #a34f35);
 }
 
 .legend {

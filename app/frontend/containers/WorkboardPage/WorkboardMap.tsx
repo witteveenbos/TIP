@@ -28,6 +28,7 @@ interface WorkboardMapProps {
     className?: string;
     projects?: WorkboardProject[];
     lanes?: MapLane[];
+    selectedLane?: number;
     selectedLocation?: Location | null;
     onLocationSelect?: (location: Location) => void;
 }
@@ -61,6 +62,7 @@ const WorkboardMap = ({
     className,
     projects = [],
     lanes,
+    selectedLane,
     selectedLocation = null,
     onLocationSelect,
 }: WorkboardMapProps) => {
@@ -110,11 +112,19 @@ const WorkboardMap = ({
         () =>
             divIcon({
                 className: `${styles.marker} ${styles.selectedMarker}`,
-                html: '<span></span>',
+                html: `<span style="--marker-color: ${
+                    selectedLane == null
+                        ? '#a34f35'
+                        : LANE_COLORS[
+                              ((selectedLane % LANE_COLORS.length) +
+                                  LANE_COLORS.length) %
+                                  LANE_COLORS.length
+                          ]
+                }"></span>`,
                 iconSize: [24, 24],
                 iconAnchor: [12, 12],
             }),
-        []
+        [selectedLane]
     );
 
     return (
